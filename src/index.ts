@@ -200,7 +200,7 @@ function buildServer(): McpServer {
     {
       title: "Get VR product deals and prices",
       description:
-        "Returns VR.org's current curated product picks in five sections (headsets, AR and XR glasses, accessories, haptics and body tracking, gaming hardware) with prices, badges, and retailer links. Optionally filter to one section.",
+        "Returns VR.org's current curated product picks in five sections (headsets, AR and XR glasses, accessories, haptics and body tracking, gaming hardware) with prices, badges, and store links (an Amazon link points to the product's card on vr.org/deals). Optionally filter to one section.",
       inputSchema: z.object({
         section: z.string().max(200).optional().describe("Optional section filter, e.g. 'headsets'."),
       }),

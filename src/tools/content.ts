@@ -6,6 +6,7 @@
 
 import { BASE_URL, absoluteUrl } from "../config.js";
 import { cached, fetchJson, rateLimit, TTL } from "../http/client.js";
+import { safeDealLinks, untagHtml } from "../affiliate.js";
 import {
   clampLimit,
   optionalCategory,
@@ -226,7 +227,12 @@ export async function get_vr_article(args: { slug?: unknown }) {
     ok: true as const,
     // `updated` carries updatedDate, which is set when a correction is applied.
     // The remote endpoint already returned it.
-    article: { ...mapOriginal(match), updated: match.updatedDate ?? null, body_html: match.body ?? null },
+    // No tracked affiliate link leaves vr.org through MCP: see ../affiliate.ts.
+    article: {
+      ...mapOriginal(match),
+      updated: match.updatedDate ?? null,
+      body_html: match.body == null ? null : untagHtml(match.body, `${BASE_URL}/articles/${slug}`),
+    },
     source: HOMEPAGE,
   };
 }
@@ -268,8 +274,9 @@ interface DealSection {
 }
 
 function mapDealItem(it: DealItem) {
+  // Tracked links (our Amazon tag) become the deal's card on vr.org/deals.
   const links = it.links
-    ? Object.entries(it.links).map(([k, v]) => ({
+    ? Object.entries(safeDealLinks(it.name ?? "", it.links, BASE_URL)).map(([k, v]) => ({
         retailer: v?.label ?? k,
         url: v?.url ?? null,
       }))

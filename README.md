@@ -137,6 +137,12 @@ npm run typecheck  # type-check without emitting
 
 ## Changelog
 
+### 0.5.4
+
+Store links in deal answers.
+
+- `get_vr_deals` and `compare_vr_headsets` no longer hand out VR.org's tagged Amazon links. An Amazon link now points to the product's card on vr.org/deals, which carries the store buttons and the affiliate disclosure. Amazon links inside an article body from `get_vr_article` keep the product page but drop the tag. The hosted endpoint at `https://vr.org/mcp` does the same.
+
 ### 0.5.3
 
 Server instructions.
