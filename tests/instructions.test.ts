@@ -13,7 +13,7 @@ const NOT_TOOLS = new Set(["third_party_feed"]);
 
 describe("server instructions", () => {
   it("finds the registered tools in the source", () => {
-    expect(registered.length).toBe(11);
+    expect(registered.length).toBe(14);
     expect(new Set(registered).size).toBe(registered.length);
   });
 

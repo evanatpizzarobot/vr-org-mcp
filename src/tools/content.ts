@@ -28,6 +28,18 @@ import { matchHeadset } from "../match.js";
 import { selectEvents } from "../events.js";
 import { searchDocs, type SearchOutcome } from "../search.js";
 import {
+  DEALS_SHORT_NOTE,
+  headsetName,
+  pacificToday,
+  selectGames,
+  selectMods,
+  selectReleases,
+  shortDeals,
+  type GameRow,
+  type ModRow,
+  type ReleaseRow,
+} from "../catalog.js";
+import {
   formatNewsIndex,
   formatOriginalsIndex,
   formatEventsList,
@@ -311,16 +323,18 @@ export async function get_vr_deals(args: { section?: unknown }) {
     );
   }
 
+  const full = sections.map((sec) => ({
+    id: sec.id ?? null,
+    title: sec.title ?? null,
+    description: sec.description ?? null,
+    items: Array.isArray(sec.items) ? sec.items.map(mapDealItem) : [],
+  }));
   return {
     ok: true as const,
     last_updated: data?.lastUpdated ?? null,
     disclosure: data?.disclosure ?? null,
-    sections: sections.map((sec) => ({
-      id: sec.id ?? null,
-      title: sec.title ?? null,
-      description: sec.description ?? null,
-      items: Array.isArray(sec.items) ? sec.items.map(mapDealItem) : [],
-    })),
+    ...(section ? {} : { note: DEALS_SHORT_NOTE }),
+    sections: section ? full : shortDeals(full),
     source: `${BASE_URL}/deals`,
   };
 }
@@ -361,6 +375,78 @@ export async function compare_vr_headsets(args: { a?: unknown; b?: unknown }) {
     note: "Prices and picks are VR.org's editorial selections from /deals.",
     related_guide: `${BASE_URL}/best-vr-headsets`,
     source: `${BASE_URL}/deals`,
+  };
+}
+
+interface CatalogReply {
+  last_updated: string | null;
+  items: unknown[];
+}
+
+/** One of the three lists VR.org serves for these tools, or an error when the reply is not a list. */
+async function catalog(name: "release-dates" | "game-library" | "vr-mods"): Promise<CatalogReply> {
+  const data = (await cached(name, TTL.CATALOG, () => fetchJson(`/api/${name}`))) as { last_updated?: unknown; items?: unknown };
+  if (!Array.isArray(data?.items)) throw new UpstreamError(502, `/api/${name}`);
+  return { last_updated: typeof data.last_updated === "string" ? data.last_updated : null, items: data.items };
+}
+
+const RELEASE_CATEGORIES = ["headset", "glasses", "game", "accessory"];
+
+/** get_vr_release_dates: the release tracker, soonest first. */
+export async function get_vr_release_dates(args: { query?: unknown; category?: unknown; include_released?: unknown; limit?: unknown }) {
+  const query = optionalString(args.query, "query", 200) ?? "";
+  // "headsets" and "headset" both work.
+  const category = (optionalString(args.category, "category", 50) ?? "").toLowerCase().replace(/^(headset|game)s$/, "$1").replace(/^accessories$/, "accessory");
+  if (category && category !== "all" && !RELEASE_CATEGORIES.includes(category)) throw new ValidationError("category", "unknown-category");
+  const limit = clampLimit(args.limit, 10, 20);
+  await rateLimit("get_vr_release_dates");
+  const { last_updated, items } = await catalog("release-dates");
+  return {
+    ok: true as const,
+    query: query ? sanitizeReflectedValue(query) : null,
+    last_updated,
+    ...selectReleases(items as ReleaseRow[], {
+      query,
+      category: category && category !== "all" ? category : null,
+      includeReleased: args.include_released === true || args.include_released === "true",
+      limit,
+      today: pacificToday(Date.now()),
+    }),
+    source: `${BASE_URL}/vr-release-dates`,
+  };
+}
+
+/** find_vr_game: one game, or the games on one headset, from the game library. */
+export async function find_vr_game(args: { query?: unknown; headset?: unknown; limit?: unknown }) {
+  const query = optionalString(args.query, "query", 200) ?? "";
+  const wanted = optionalString(args.headset, "headset", 50) ?? "";
+  const headset = wanted ? headsetName(wanted) : null;
+  if (wanted && !headset) throw new ValidationError("headset", "unknown-headset");
+  const limit = clampLimit(args.limit, 10, 30);
+  await rateLimit("find_vr_game");
+  const { last_updated, items } = await catalog("game-library");
+  return {
+    ok: true as const,
+    query: query ? sanitizeReflectedValue(query) : null,
+    headset,
+    last_updated,
+    ...selectGames(items as GameRow[], { query, headset, limit }),
+    source: `${BASE_URL}/game-library`,
+  };
+}
+
+/** get_vr_mods: the fan-made mods VR.org lists, each with its safety warning first. */
+export async function get_vr_mods(args: { query?: unknown; limit?: unknown }) {
+  const query = optionalString(args.query, "query", 200) ?? "";
+  const limit = clampLimit(args.limit, 12, 20);
+  await rateLimit("get_vr_mods");
+  const { last_updated, items } = await catalog("vr-mods");
+  return {
+    ok: true as const,
+    query: query ? sanitizeReflectedValue(query) : null,
+    last_updated,
+    ...selectMods(items as ModRow[], { query, limit }),
+    source: `${BASE_URL}/best-vr-mods`,
   };
 }
 

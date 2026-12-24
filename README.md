@@ -7,9 +7,9 @@
 
 Read-only [Model Context Protocol](https://modelcontextprotocol.io) server for **[VR.org](https://vr.org)**, a dedicated VR / AR / XR news publication and aggregator.
 
-It gives any MCP-compatible agent (Claude Desktop, Claude Code, Cursor, Continue, and others) one-call access to live VR, AR, and XR news, VR.org's original editorial (including full article text), the VR/AR/XR events calendar, curated headset deals, buyer-guide answers, and top-game and top-app lists.
+It gives any MCP-compatible agent (Claude Desktop, Claude Code, Cursor, Continue, and others) one-call access to live VR, AR, and XR news, VR.org's original editorial (including full article text), the VR/AR/XR events calendar, curated headset deals, release dates, a VR game lookup, VR mods, buyer-guide answers, and top-game and top-app lists.
 
-Eleven tools, five resources, and three prompts. Zero keys. Zero writes. Zero payments.
+Fourteen tools, five resources, and three prompts. Zero keys. Zero writes. Zero payments.
 
 ## Install
 
@@ -80,6 +80,9 @@ Human setup walkthrough for every client: [vr.org/connect](https://vr.org/connec
 | `compare_vr_headsets` | Side-by-side of two headsets (partial names accepted) |
 | `get_top_vr_games` | Current ranked top VR games list |
 | `get_top_vr_apps` | Current ranked top VR apps and utilities list |
+| `get_vr_release_dates` | Release dates for headsets, glasses, games and accessories, with how sure each date is. Look one up by name, or list what comes next |
+| `find_vr_game` | One VR game: its headsets, whether it is out, its store pages, VR.org's guide and stories. Or browse the library by headset |
+| `get_vr_mods` | Fan-made mods for playing flat games in VR: what each needs, how hard it is, its newest version and the page with the steps. A safety warning comes first in every entry |
 | `list_vr_sources` | The news sources VR.org aggregates, with counts |
 | `vr_explain` | Canonical short answer plus pillar-page link for a common question |
 
@@ -136,6 +139,16 @@ npm run typecheck  # type-check without emitting
 ```
 
 ## Changelog
+
+### 0.6.0
+
+Three new tools, and all deals at once works again.
+
+- `get_vr_release_dates` answers from VR.org's release tracker: the date as precisely as its source gives it, whether it is confirmed, expected or rumored, the platforms, the price if known and the official page. With no query it lists what comes next. A product named in the query is returned even when it is already out.
+- `find_vr_game` looks a game up in VR.org's game library: headsets, release status, official store pages, and VR.org's guide and stories. The library is a selection, so an answer for a missing game says that it may still exist.
+- `get_vr_mods` lists the fan-made mods and emulators VR.org covers for playing flat games in VR. Every entry starts with a safety warning, and links go to the VR.org page with the steps, never straight to a download.
+- `get_vr_deals` with no section used to fail with `response_too_large`, because the catalog had outgrown the 50 KB cap. It now returns every product with one sentence each and a `note`. A single section still returns the full notes.
+- The new lists come from `https://vr.org/api/release-dates`, `/api/game-library` and `/api/vr-mods`, so they stay current without a package release. The hosted endpoint at `https://vr.org/mcp` has the same tools.
 
 ### 0.5.4
 

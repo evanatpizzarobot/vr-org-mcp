@@ -14,6 +14,7 @@ export const SERVER_INSTRUCTIONS = [
   "",
   "Picking a tool:",
   "- A question about a product, a price, a release date or which headset to buy: start with vr_explain. It returns VR.org's maintained answer and the guide to cite.",
+  "- When something comes out: get_vr_release_dates. Whether a game is on a headset: find_vr_game. Playing a flat game in VR: get_vr_mods, and give its safety warning first.",
   "- Recent news: search_vr_news with two or three keywords, not a sentence. Leave the query empty for the latest headlines. get_vr_trending shows what the feed is covering most.",
   "- VR.org's own reporting: list_vr_originals for summaries, then get_vr_article with a slug for the full text.",
   "- Shopping: get_vr_deals for current picks and prices, compare_vr_headsets for two headsets side by side.",

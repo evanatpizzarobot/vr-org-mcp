@@ -33,6 +33,9 @@ import {
   compare_vr_headsets,
   get_top_vr_games,
   get_top_vr_apps,
+  get_vr_release_dates,
+  find_vr_game,
+  get_vr_mods,
   list_vr_sources,
   vr_explain,
   resource_news_latest,
@@ -245,6 +248,54 @@ function buildServer(): McpServer {
       annotations: { ...READ_ONLY, title: "Get the top VR apps list" },
     },
     wrapTool(() => get_top_vr_apps()),
+  );
+
+  server.registerTool(
+    "get_vr_release_dates",
+    {
+      title: "Get VR release dates",
+      description:
+        "Returns release dates from VR.org's tracker of upcoming VR and AR headsets, glasses, games and accessories: the date as precisely as its source gives it, whether it is confirmed, expected or rumored, the headsets, the price if known, and the official page. Soonest first. Name a product or game to look it up, or omit the query for what is coming next.",
+      inputSchema: z.object({
+        query: z.string().max(200).optional().describe("Optional product, game or headset, e.g. 'System Shock VR' or 'PS VR2'."),
+        category: z.string().max(50).optional().describe("Optional: headset, glasses, game or accessory."),
+        include_released: z.boolean().optional().describe("Also list what is already out (default false). A product you name is always returned."),
+        limit: z.number().optional().describe("Max results, 1-20 (default 10)."),
+      }),
+      annotations: { ...READ_ONLY, title: "Get VR release dates" },
+    },
+    wrapTool((args) => get_vr_release_dates(args)),
+  );
+
+  server.registerTool(
+    "find_vr_game",
+    {
+      title: "Find a VR game",
+      description:
+        "Looks a VR game up in VR.org's game library: which headsets it is on, whether it is out, its official Meta, Steam and PlayStation store pages, and VR.org's guide and stories about it. Use it for questions like 'is this game on Quest?'. The library is a selection, so a missing game may still exist.",
+      inputSchema: z.object({
+        query: z.string().max(200).optional().describe("The game or studio, e.g. 'Into the Radius 2'. Omit to browse A to Z."),
+        headset: z.string().max(50).optional().describe("Optional: Quest, PC VR or PS VR2."),
+        limit: z.number().optional().describe("Max results, 1-30 (default 10)."),
+      }),
+      annotations: { ...READ_ONLY, title: "Find a VR game" },
+    },
+    wrapTool((args) => find_vr_game(args)),
+  );
+
+  server.registerTool(
+    "get_vr_mods",
+    {
+      title: "Get VR mods for flat games",
+      description:
+        "Returns the fan-made mods and emulators VR.org lists for playing flat games in VR, such as Half-Life 2 or Cyberpunk 2077: what each needs, how hard it is to set up, its newest version, and the VR.org page with the steps. Every entry starts with a safety warning. Pass it on to the user before any steps, and link the VR.org page instead of a download.",
+      inputSchema: z.object({
+        query: z.string().max(200).optional().describe("Optional game or mod, e.g. 'Titanfall 2' or 'UEVR'. Omit for all of them."),
+        limit: z.number().optional().describe("Max results, 1-20 (default 12)."),
+      }),
+      annotations: { ...READ_ONLY, title: "Get VR mods for flat games" },
+    },
+    wrapTool((args) => get_vr_mods(args)),
   );
 
   server.registerTool(
