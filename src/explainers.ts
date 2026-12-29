@@ -278,7 +278,7 @@ const MAX_SUMMARY_CHARS = 1500;
 const MAX_URL_CHARS = 500;
 
 /** A trimmed, sanitized, length-capped string, or null when there is no text. */
-function cleanText(value: unknown, maxChars: number): string | null {
+export function cleanText(value: unknown, maxChars: number): string | null {
   if (typeof value !== "string") return null;
   const text = sanitizeString(value, maxChars).trim();
   return text.length > 0 ? text : null;
@@ -307,7 +307,7 @@ function cleanKeys(value: unknown): string[] | null {
  * no url, a root-relative `path` is accepted. The answer's link is always
  * rebuilt as BASE_URL + path, so no feed entry can send a reader off the site.
  */
-function vrOrgPath(url: unknown, path: unknown): string | null {
+export function vrOrgPath(url: unknown, path: unknown): string | null {
   let candidate: string;
   if (typeof url === "string" && url.length > 0) {
     candidate = url;

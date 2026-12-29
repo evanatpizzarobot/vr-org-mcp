@@ -71,7 +71,7 @@ Human setup walkthrough for every client: [vr.org/connect](https://vr.org/connec
 
 | Tool | What it returns |
 |------|-----------------|
-| `search_vr_news` | Latest VR / AR / XR headlines from the live feed, with optional category filter and keyword search (all keywords must match, in any order) |
+| `search_vr_news` | Latest VR / AR / XR headlines from the live feed, with optional category filter and keyword search (all keywords must match, in any order). With keywords it also returns the VR.org pages that fit: guides, games, products, events and CES 2027 booths |
 | `get_vr_trending` | Topics currently trending across the feed |
 | `list_vr_originals` | Summaries of VR.org's own editorial articles, newest first |
 | `get_vr_article` | Full content of one original by slug: metadata, canonical URL, and the article body HTML |
@@ -139,6 +139,16 @@ npm run typecheck  # type-check without emitting
 ```
 
 ## Changelog
+
+### 0.7.0
+
+`search_vr_news` now finds VR.org's own pages, not only headlines.
+
+- With keywords, the answer carries `pages` ahead of `articles`: up to five VR.org guides, games, mods, products, events and CES 2027 booths that fit the query, each with its kind, title, a short detail and its URL. Before this, a question about something VR.org keeps a page for (`himax`, `photonics west`) came back empty whenever no recent headline named it.
+- A page counts only by its name and its own keywords, never because its summary happens to mention the words, so what is listed can be cited.
+- The search still runs on your machine. The package downloads the list of pages from `https://vr.org/api/pages` and matches it locally. What you search for is never sent to VR.org.
+- If the list cannot be read, the tool answers with headlines alone, exactly as before. A call without keywords is unchanged.
+- The hosted endpoint at `https://vr.org/mcp` returns the same pages.
 
 ### 0.6.0
 

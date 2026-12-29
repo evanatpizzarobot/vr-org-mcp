@@ -27,6 +27,9 @@ import { EXPLAINERS, findExplainer, parseExplainers, type Explainer } from "../e
 import { matchHeadset } from "../match.js";
 import { selectEvents } from "../events.js";
 import { searchDocs, type SearchOutcome } from "../search.js";
+import { addPages, pagesFor } from "../pages.js";
+import { parsePages } from "../page-list.js";
+import type { SiteDoc } from "../rank.js";
 import {
   DEALS_SHORT_NOTE,
   headsetName,
@@ -101,6 +104,28 @@ function mapOriginal(a: RawArticle) {
   };
 }
 
+const PAGES_KEY = "pages";
+const NO_PAGES: SiteDoc[] = [];
+
+/**
+ * VR.org's own pages, for search_vr_news to match on this machine: the list is
+ * downloaded whole and the query is never sent. Empty when it cannot be read,
+ * and then the search answers with headlines alone, as it did before 0.7.0.
+ * This never throws.
+ */
+async function loadPages(): Promise<SiteDoc[]> {
+  try {
+    return await cached(PAGES_KEY, TTL.PAGES, async () => {
+      const list = parsePages(await fetchJson("/api/pages"));
+      if (list.length === 0) throw new Error("no usable pages");
+      return list;
+    });
+  } catch {
+    // Remember the miss for a while, as loadExplainers does.
+    return cached(PAGES_KEY, TTL.PAGES_RETRY, async () => NO_PAGES);
+  }
+}
+
 /** search_vr_news: live VR/AR/XR headlines, optionally filtered + text-matched. */
 export async function search_vr_news(args: {
   query?: unknown;
@@ -112,9 +137,13 @@ export async function search_vr_news(args: {
   const limit = clampLimit(args.limit, 20, 50);
   await rateLimit("search_vr_news");
 
-  const data = (await cached(`feed:${category ?? "all"}`, TTL.FEED, () =>
-    fetchJson("/api/feed", { category: category ?? "all", limit: 200 }),
-  )) as { articles?: RawArticle[]; meta?: { lastUpdated?: string } };
+  const [feed, pages] = await Promise.all([
+    cached(`feed:${category ?? "all"}`, TTL.FEED, () =>
+      fetchJson("/api/feed", { category: category ?? "all", limit: 200 }),
+    ),
+    query ? loadPages() : NO_PAGES,
+  ]);
+  const data = feed as { articles?: RawArticle[]; meta?: { lastUpdated?: string } };
 
   let articles = Array.isArray(data?.articles) ? data.articles : [];
   // Word-level match, headline hits first, newest first inside each group. A
@@ -134,7 +163,7 @@ export async function search_vr_news(args: {
   }
 
   const items = articles.slice(0, limit).map(mapFeedArticle);
-  return {
+  const result = {
     ok: true as const,
     query: query ? sanitizeReflectedValue(query) : null,
     category: category ?? "all",
@@ -161,6 +190,7 @@ export async function search_vr_news(args: {
     ...(hasThirdParty(items) ? { content_notice: RELAYED_CONTENT_NOTICE } : {}),
     source: HOMEPAGE,
   };
+  return query ? addPages(result, pagesFor(pages, query)) : result;
 }
 
 /** get_vr_trending: trending VR/AR/XR topics across the feed. */

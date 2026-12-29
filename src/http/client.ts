@@ -65,6 +65,8 @@ export const TTL = {
   EXPLAINERS: 10 * 60_000,
   // How long a failed explainer fetch is remembered before the next attempt.
   EXPLAINERS_RETRY: 60_000,
+  PAGES: 10 * 60_000,
+  PAGES_RETRY: 60_000,
 } as const;
 
 export async function cached<T>(

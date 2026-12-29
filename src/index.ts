@@ -124,7 +124,7 @@ function buildServer(): McpServer {
     {
       title: "Search VR / AR / XR news",
       description:
-        "Returns the latest VR, AR, and XR headlines from VR.org's live aggregated feed plus VR.org originals, newest first. Optionally filter by category and by keywords: every keyword must appear in the headline, snippet, tags or source, in any order, and headline matches are listed first. Use a few keywords ('steam frame price') rather than a sentence, and omit the query for the latest headlines.",
+        "Returns the latest VR, AR, and XR headlines from VR.org's live aggregated feed plus VR.org originals, newest first. Optionally filter by category and by keywords: every keyword must appear in the headline, snippet, tags or source, in any order, and headline matches are listed first. Use a few keywords ('steam frame price') rather than a sentence, and omit the query for the latest headlines. With keywords it also returns 'pages': VR.org guides, games, products, events and CES 2027 booths that fit them.",
       inputSchema: z.object({
         query: z
           .string()
